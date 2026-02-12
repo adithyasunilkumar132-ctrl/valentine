@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Abhi &#10084;</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+            overflow-x: hidden;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            touch-action: manipulation; /* Optimizes for mobile taps */
+        }
+
+        h1 { margin-top: 10vh; font-size: 28px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); padding: 0 15px; }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 10px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:hover { transform: scale(1.05); }
+
+        #yes { background-color: #ff1744; color: white; width: 140px; }
+        
+        #no { 
+            background-color: white; 
+            color: #ff1744; 
+            position: absolute; 
+            transition: 0.15s ease-out;
+            z-index: 10;
+            width: 100px;
+        }
+
+        #intro, #question, #quiz, #finalMessage, #extra, #languages, #surpriseBtn { display: none; }
+
+        #countdown { font-size: 70px; margin-top: 35vh; font-weight: bold; }
+
+        #typedText {
+            font-size: 20px;
+            margin-top: 15vh;
+            width: 90%;
+            line-height: 1.6;
+            white-space: pre-line;
+            font-style: italic;
+        }
+
+        .quiz-btn { background: #ff1744; color: white; display: block; margin: 12px auto; width: 90%; max-width: 300px; }
+
+        #finalMessage {
+            font-size: 24px;
+            margin-top: 40px;
+            font-weight: bold;
+            animation: heartbeat 1.2s infinite;
+            padding: 0 20px;
+        }
+
+        #extra {
+            margin-top: 25px;
+            font-size: 17px;
+            width: 85%;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            line-height: 1.5;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        #languages {
+            margin-top: 30px;
+            font-size: 16px;
+            font-weight: 300;
+            opacity: 0.9;
+            line-height: 1.8;
+        }
+
+        #surpriseBtn {
+            background-color: white;
+            color: #ff1744;
+            margin-top: 30px;
+            margin-bottom: 50px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.05); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.08); }
+            70% { transform: scale(1); }
+        }
+
+        .heart, .love-text {
+            position: fixed;
+            user-select: none;
+            pointer-events: none;
+            z-index: 5;
+            animation: floatUp 5s linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(105vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 100; }
+    </style>
+</head>
+<body>
+
+<div id="countdown">3</div>
+
+<div id="intro">
+    <div id="typedText"></div>
+</div>
+
+<div id="question">
+    <h1>Abhi… Will you be my Valentine? &#10084;</h1>
+    <div style="margin-top: 40px; height: 150px; position: relative; width: 100%;">
+        <button id="yes" onclick="startQuiz()">Yes! &#128525;</button>
+        <button id="no" onmouseover="moveButton()" onclick="moveButton()">No &#128546;</button>
+    </div>
+</div>
+
+<div id="quiz">
+    <h1 id="quizQuestion" style="min-height: 60px; font-size: 24px;"></h1>
+    <div id="quizOptions"></div>
+</div>
+
+<div id="finalMessage">
+    You remembered us… and that means everything to me &#10084;
+</div>
+
+<div id="extra">
+    From strangers to something that feels like home. You know dear, you are the first person that comes to my mind when I'm waking up and when I go to sleep.  
+    <br><br>
+    I didn’t just fall for you. I slowly, gently, unknowingly chose you.  
+    And I still do. Every single day. 
+    <br><br>
+    <b>Forever yours. &#10084;</b>
+</div>
+
+<div id="languages">
+    <p>Njan Ninne Premikkunnu</p>
+    <p>Te Amo &bull; Je t'aime &bull; Ich liebe dich</p>
+    <p>Saranghae &bull; Ti amo &bull; Nakupenda</p>
+</div>
+
+<button id="surpriseBtn" onclick="ultimateSurprise()">Click for one last surprise... &#10024;</button>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+    let count = 3;
+    const countdownEl = document.getElementById("countdown");
+    const introEl = document.getElementById("intro");
+    const questionEl = document.getElementById("question");
+    const typedText = document.getElementById("typedText");
+
+    const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+            countdownEl.innerHTML = count;
+        } else {
+            clearInterval(timer);
+            countdownEl.style.display = "none";
+            introEl.style.display = "block";
+            typeEffect("From our very first conversation… something felt different.\nIt wasn't just a chat; it was a connection.\n\nYou became my favorite notification.\nMy favorite person to share a laugh with.\nMy favorite thought before the world goes quiet.\n\nI have a question for you...");
+        }
+    }, 1000);
+
+    function typeEffect(text, i = 0) {
+        if (i < text.length) {
+            typedText.innerHTML += text.charAt(i);
+            setTimeout(() => typeEffect(text, i + 1), 60); 
+        } else {
+            setTimeout(() => {
+                introEl.style.display = "none";
+                questionEl.style.display = "block";
+                startAmbientHearts();
+            }, 3500); 
+        }
+    }
+
+    function moveButton() {
+        const button = document.getElementById("no");
+        // Keeps the button within the mobile screen view
+        const x = Math.random() * (window.innerWidth - button.offsetWidth - 40) + 20;
+        const y = Math.random() * (window.innerHeight - button.offsetHeight - 40) + 20;
+        button.style.left = x + "px";
+        button.style.top = y + "px";
+    }
+
+    const questions = [
+        {
+            question: "What was I wearing on our first meet? &#128064;",
+            options: ["A pink outfit &#128149;", "My uniform &#10084;", "A blue gown &#128524;"],
+            correct: 1,
+            response: "Yes… my uniform &#129396; You remember! Even if it was a nervous meet, it was the start of us."
+        },
+        {
+            question: "When did our story truly begin? &#128197;",
+            options: ["2022", "2023 &#10084;", "2024"],
+            correct: 1,
+            response: "2023… the year my life got a whole lot brighter."
+        },
+        {
+            question: "What was the first gift you gave me? &#127873;",
+            options: ["A rose &#127801;", "Dairy Milk &#127851;", "A sweet letter &#10002;"],
+            correct: 1,
+            response: "That Dairy Milk! It was the sweetest gesture ever."
+        },
+        {
+            question: "Our first 'special' place together? &#127757;",
+            options: ["The Beach &#127754;", "Karyathumpara", "Kakkad &#10084;"],
+            correct: 2,
+            response: "Kakkad… the bridge, the breeze, and you. I still think about it. &#10084;"
+        },
+        {
+            question: "How much do you think I love you? &#10084;",
+            options: ["A little &#129325;", "More than words", "More than you'll ever understand"],
+            correct: 2,
+            response: "More than you'll ever understand… and I mean that with all my heart."
+        }
+    ];
+
+    let currentQuestion = 0;
+
+    function startQuiz() {
+        questionEl.style.display = "none";
+        document.getElementById("quiz").style.display = "block";
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const quizQuestion = document.getElementById("quizQuestion");
+        const quizOptions = document.getElementById("quizOptions");
+
+        quizQuestion.innerHTML = questions[currentQuestion].question;
+        quizOptions.innerHTML = "";
+
+        questions[currentQuestion].options.forEach((option, index) => {
+            const button = document.createElement("button");
+            button.innerHTML = option;
+            button.className = "quiz-btn";
+            button.onclick = () => showResponse(index);
+            quizOptions.appendChild(button);
+        });
+    }
+
+    function showResponse(selectedIndex) {
+        const quizOptions = document.getElementById("quizOptions");
+        const isCorrect = selectedIndex === questions[currentQuestion].correct;
+        const isLastQuestion = currentQuestion === questions.length - 1;
+
+        let feedbackText = isCorrect ? questions[currentQuestion].response : (isLastQuestion ? "A little? &#129320; You know it's much more than that! It's actually infinite. &#10084;" : "Hehe… close! But I know you know the truth &#128521;");
+
+        quizOptions.innerHTML = `<p style="font-size:18px; padding: 20px; line-height: 1.6;">${feedbackText}</p>`;
+
+        setTimeout(() => {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                document.getElementById("quiz").style.display = "none";
+                showFinalLove();
+            }
+        }, 5500); 
+    }
+
+    function showFinalLove() {
+        document.getElementById("finalMessage").style.display = "block";
+        document.getElementById("extra").style.display = "block";
+        document.getElementById("languages").style.display = "block";
+        document.getElementById("surpriseBtn").style.display = "inline-block";
+        startFireworks();
+    }
+
+    function startAmbientHearts() {
+        setInterval(() => {
+            const symbols = ["&#10084;", "&#128150;", "&#128151;", "&#127800;"];
+            createFloatingElement(symbols[Math.floor(Math.random() * symbols.length)], "heart");
+        }, 800);
+    }
+
+    function createFloatingElement(content, className) {
+        const el = document.createElement("div");
+        el.className = className;
+        el.innerHTML = content;
+        el.style.left = Math.random() * 90 + "vw";
+        el.style.fontSize = Math.random() * 20 + 15 + "px";
+        el.style.animation = `floatUp ${Math.random() * 3 + 3}s linear forwards`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+    }
+
+    function ultimateSurprise() {
+        for(let i=0; i<40; i++) {
+            setTimeout(() => {
+                createFloatingElement("I LOVE YOU", "love-text");
+                createFloatingElement("&#10084;", "heart");
+                createFloatingElement("ABHI", "love-text");
+            }, i * 150);
+        }
+        startFireworks();
+        document.getElementById("surpriseBtn").innerHTML = "Forever! &#10084;";
+    }
+
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function startFireworks() {
+        let particles = [];
+        for(let i=0; i<100; i++) {
+            particles.push({
+                x: canvas.width/2,
+                y: canvas.height/2,
+                vx: Math.random()*8-4,
+                vy: Math.random()*8-4,
+                size: Math.random()*3+1,
+                color: `hsl(${Math.random()*360}, 100%, 70%)`
+            });
+        }
+        
+        function animate() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy; p.vy += 0.05;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                ctx.fill();
+            });
+            if(particles.length > 0 && particles[0].y < canvas.height + 100) requestAnimationFrame(animate);
+        }
+        animate();
+    }
+</script>
+
+</body>
+</html>
